@@ -1,0 +1,52 @@
+package particle
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"regexp"
+)
+
+const (
+	ParticleScope = "particle"
+	TokenKey      = "token"
+)
+
+var particleUriRe = regexp.MustCompile(`^https://api\.particle\.io/v1/devices/([^/]+)/([^/]+)$`)
+
+func ParseUri(uri string) (string, string, error) {
+	m := particleUriRe.FindStringSubmatch(uri)
+	if m == nil {
+		return "", "", fmt.Errorf("invalid particle URI: %q", uri)
+	}
+	return m[1], m[2], nil
+}
+
+func GetVariable(deviceID, label, token string) (any, error) {
+	url := fmt.Sprintf("https://api.particle.io/v1/devices/%s/%s", deviceID, label)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var payload struct {
+		Result any `json:"result"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		return nil, err
+	}
+	return payload.Result, nil
+}
