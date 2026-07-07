@@ -1,5 +1,10 @@
 FROM golang:1.25-bookworm
 
+LABEL bos.type="driver"
+LABEL bos.name="particle.io"
+LABEL bos.author="James R. Coleman"
+LABEL bos.description="Support for variable reads from particle.io"
+
 RUN mkdir -p /opt/bos/services/common/
 COPY drivers/particle/go.mod /opt/bos/services/
 COPY drivers/particle/go.sum /opt/bos/services/

@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
+	"strings"
 )
 
 const (
@@ -49,4 +51,36 @@ func GetVariable(deviceID, label, token string) (any, error) {
 		return nil, err
 	}
 	return payload.Result, nil
+}
+
+func CallFunction(deviceID, function, arg, token string) (int, error) {
+	reqUrl := fmt.Sprintf("https://api.particle.io/v1/devices/%s/%s", deviceID, function)
+	form := url.Values{}
+	form.Set("arg", arg)
+
+	req, err := http.NewRequest(http.MethodPost, reqUrl, strings.NewReader(form.Encode()))
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+
+	respBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return 0, err
+	}
+
+	var payload struct {
+		ReturnValue int `json:"return_value"`
+	}
+	if err := json.Unmarshal(respBody, &payload); err != nil {
+		return 0, err
+	}
+	return payload.ReturnValue, nil
 }

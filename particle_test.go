@@ -47,6 +47,55 @@ func TestGetVariableIntegration(t *testing.T) {
 	}
 }
 
+func TestGetVariableGeneric(t *testing.T) {
+	// token := os.Getenv("PARTICLE_TOKEN")
+	token, err := GetAccessToken()
+	if err != nil {
+		fmt.Println("failed to get access token")
+		t.FailNow()
+	}
+	deviceID := os.Getenv("DEVICE_ID")
+	if deviceID == "" {
+		t.Skip("DEVICE_ID must be set")
+	}
+
+	varName := os.Getenv("VARIABLE")
+	if deviceID == "" {
+		t.Skip("DEVICE_ID must be set")
+	}
+
+	got, err := GetVariable(deviceID, varName, token)
+	if err != nil {
+		t.Errorf("GetVariable(%q) error: %v", varName, err)
+	}
+	t.Logf("%s = %v", varName, got)
+}
+
+func TestCallFunctionGeneric(t *testing.T) {
+	token, err := GetAccessToken()
+	if err != nil {
+		fmt.Println("failed to get access token")
+		t.FailNow()
+	}
+	deviceID := os.Getenv("DEVICE_ID")
+	if deviceID == "" {
+		t.Skip("DEVICE_ID must be set")
+	}
+
+	function := os.Getenv("FUNCTION")
+	if function == "" {
+		t.Skip("FUNCTION must be set")
+	}
+
+	arg := os.Getenv("ARG")
+
+	got, err := CallFunction(deviceID, function, arg, token)
+	if err != nil {
+		t.Errorf("CallFunction(%q) error: %v", function, err)
+	}
+	t.Logf("%s(%q) = %d", function, arg, got)
+}
+
 func TestParseUri(t *testing.T) {
 	deviceID := "a_device_id"
 

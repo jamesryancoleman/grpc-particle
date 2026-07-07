@@ -69,3 +69,8 @@ func TestGet(t *testing.T) {
 		}
 	}
 }
+
+// this function is used to validate you can write a
+func TestSet(t *testing.T) {
+
+}

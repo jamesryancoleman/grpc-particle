@@ -95,6 +95,7 @@ func (s *Server) Get(ctx context.Context, req *common.GetRequest) (*common.GetRe
 			pairs[i] = &common.GetPair{
 				Error:    common.GetError_GET_ERROR_UNSPECIFIED.Enum(),
 				ErrorMsg: &errMsg,
+				Dtype:    common.Dtype_FLOAT.Enum(),
 			}
 			continue
 		}
