@@ -109,3 +109,32 @@ func (s *Server) Get(ctx context.Context, req *common.GetRequest) (*common.GetRe
 
 	return &common.GetResponse{Pairs: pairs}, nil
 }
+
+func (s *Server) Set(ctx context.Context, req *common.SetRequest) (*common.SetResponse, error) {
+	pairs := req.GetPairs()
+	token, err := GetAccessToken()
+	if err != nil {
+		e := fmt.Errorf("access token not set in Redis")
+		errStr := e.Error()
+		return &common.SetResponse{
+			ErrorMsg: &errStr,
+		}, fmt.Errorf("access token not set in Redis")
+	}
+
+	for i, p := range pairs {
+		resp, err := CallFunction(p.GetKey(), p.GetValue(), token)
+		if err != nil {
+			errStr := err.Error()
+			pairs[i].ErrorMsg = &errStr
+		} else if resp != 1 {
+			errStr := fmt.Errorf("call returned error code %d from particle.io", resp).Error()
+			pairs[i].ErrorMsg = &errStr
+		} else {
+			pairs[i].Ok = true
+		}
+	}
+
+	return &common.SetResponse{
+		Pairs: pairs,
+	}, nil
+}

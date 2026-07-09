@@ -82,14 +82,15 @@ func TestCallFunctionGeneric(t *testing.T) {
 		t.Skip("DEVICE_ID must be set")
 	}
 
-	function := os.Getenv("FUNCTION")
+	function := os.Getenv("FUNC")
 	if function == "" {
-		t.Skip("FUNCTION must be set")
+		t.Skip("FUNC must be set")
 	}
 
 	arg := os.Getenv("ARG")
 
-	got, err := CallFunction(deviceID, function, arg, token)
+	url := buildFuncUrl(deviceID, function)
+	got, err := CallFunction(url, arg, token)
 	if err != nil {
 		t.Errorf("CallFunction(%q) error: %v", function, err)
 	}

@@ -72,5 +72,51 @@ func TestGet(t *testing.T) {
 
 // this function is used to validate you can write a
 func TestSet(t *testing.T) {
+	s := NewServer("0.0.0.0:50070")
 
+	// build the query
+	deviceID := os.Getenv("DEVICE_ID")
+	if deviceID == "" {
+		t.Skip("DEVICE_ID must be set")
+	}
+
+	function := os.Getenv("FUNC")
+	if function == "" {
+		t.Skip("FUNC must be set")
+	}
+
+	arg := os.Getenv("ARG")
+
+	// set up connection to server
+	conn, err := grpc.NewClient(s.Addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatalf("did not connect >> %s", err.Error())
+	}
+	defer conn.Close()
+	c := common.NewDeviceControlClient(conn)
+
+	// issue Get rpc
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+	defer cancel()
+
+	r, err := c.Set(ctx, &common.SetRequest{
+		Header: &common.Header{Src: "test.local", Dst: s.Addr},
+		Pairs: []*common.SetPair{
+			{
+				Key:   fmt.Sprintf("https://api.particle.io/v1/devices/%s/%s", deviceID, function),
+				Value: arg,
+			},
+		},
+	})
+	if err != nil {
+		fmt.Println(err.Error())
+		t.Fail()
+	}
+	for i, p := range r.GetPairs() {
+		if p.GetError() > 0 {
+			fmt.Printf("pair %d: error %d '%s'\n", i, p.GetError(), p.GetErrorMsg())
+		} else {
+			fmt.Printf("pair %d: %v\n", i, p)
+		}
+	}
 }

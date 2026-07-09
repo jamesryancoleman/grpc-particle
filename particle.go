@@ -53,8 +53,11 @@ func GetVariable(deviceID, label, token string) (any, error) {
 	return payload.Result, nil
 }
 
-func CallFunction(deviceID, function, arg, token string) (int, error) {
-	reqUrl := fmt.Sprintf("https://api.particle.io/v1/devices/%s/%s", deviceID, function)
+func buildFuncUrl(deviceID, function string) string {
+	return fmt.Sprintf("https://api.particle.io/v1/devices/%s/%s", deviceID, function)
+}
+
+func CallFunction(reqUrl, arg, token string) (int, error) {
 	form := url.Values{}
 	form.Set("arg", arg)
 
